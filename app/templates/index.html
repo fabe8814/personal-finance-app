@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Главная</h2>
+        <p class="muted">Краткая сводка по личным финансам.</p>
+    </div>
+
+    <div class="header-actions">
+        <a class="button" href="/transactions/add">Добавить операцию</a>
+        <a class="button secondary" href="/analytics">Открыть аналитику</a>
+    </div>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <h3>Баланс</h3>
+        <p>{{ balance }} ₽</p>
+    </div>
+
+    <div class="card">
+        <h3>Доходы</h3>
+        <p class="income-text">{{ income }} ₽</p>
+    </div>
+
+    <div class="card">
+        <h3>Расходы</h3>
+        <p class="expense-text">{{ expense }} ₽</p>
+    </div>
+
+    <div class="card">
+        <h3>Операций</h3>
+        <p>{{ transaction_count }}</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="section-header">
+        <div>
+            <h3>Последние операции</h3>
+            <p class="muted">Последние добавленные доходы и расходы.</p>
+        </div>
+
+        <a href="/transactions">Все операции</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Тип</th>
+            <th>Категория</th>
+            <th>Сумма</th>
+            <th>Описание</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for transaction in last_transactions %}
+        <tr>
+            <td>{{ transaction.operation_date.strftime("%d.%m.%Y %H:%M") }}</td>
+
+            <td>
+                {% if transaction.type == "income" %}
+                    <span class="badge income">Доход</span>
+                {% else %}
+                    <span class="badge expense">Расход</span>
+                {% endif %}
+            </td>
+
+            <td>{{ transaction.category.name }}</td>
+
+            <td>
+                {% if transaction.type == "income" %}
+                    <span class="amount income">+{{ transaction.amount }} ₽</span>
+                {% else %}
+                    <span class="amount expense">-{{ transaction.amount }} ₽</span>
+                {% endif %}
+            </td>
+
+            <td>{{ transaction.description or "-" }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="empty">Операции пока не добавлены</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

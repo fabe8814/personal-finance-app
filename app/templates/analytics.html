@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Аналитика</h2>
+        <p class="muted">
+            Общая финансовая статистика и визуализация.
+        </p>
+    </div>
+</div>
+
+<section class="panel">
+    <form method="get" action="/analytics" class="filters-form analytics-filters">
+        <div>
+            <label>Дата с</label>
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </div>
+
+        <div>
+            <label>Дата по</label>
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit">Применить</button>
+            <a class="button secondary" href="/analytics">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<div class="cards">
+    <div class="card">
+        <h3>Доходы</h3>
+        <p class="income-text">{{ income }} ₽</p>
+    </div>
+
+    <div class="card">
+        <h3>Расходы</h3>
+        <p class="expense-text">{{ expense }} ₽</p>
+    </div>
+
+    <div class="card">
+        <h3>Баланс</h3>
+        <p>{{ balance }} ₽</p>
+    </div>
+</div>
+
+<div class="chart-grid">
+
+    <div class="panel chart-card">
+        <h3>Расходы по категориям</h3>
+        <img src="{{ expense_chart }}" alt="Expense chart">
+    </div>
+
+    <div class="panel chart-card">
+        <h3>Доходы и расходы по месяцам</h3>
+        <img src="{{ income_expense_chart }}" alt="Income expense chart">
+    </div>
+
+    <div class="panel chart-card">
+        <h3>Динамика баланса</h3>
+        <img src="{{ balance_chart }}" alt="Balance chart">
+    </div>
+
+    <div class="panel">
+        <h3>Топ расходов</h3>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Категория</th>
+                <th>Сумма</th>
+                <th>Описание</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for transaction in top_expenses %}
+            <tr>
+                <td>{{ transaction.operation_date.strftime("%d.%m.%Y") }}</td>
+                <td>{{ transaction.category.name }}</td>
+                <td class="expense-text">
+                    {{ transaction.amount }} ₽
+                </td>
+                <td>{{ transaction.description or "-" }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

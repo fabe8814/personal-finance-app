@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Операции</h2>
+        <p class="muted">История доходов и расходов с фильтрацией.</p>
+    </div>
+
+    <a class="button" href="/transactions/add">Добавить операцию</a>
+</div>
+
+<section class="panel">
+    <form method="get" action="/transactions" class="filters-form">
+        <div>
+            <label>Тип</label>
+            <select name="type">
+                <option value="">Все</option>
+                <option value="income" {% if filters.type == "income" %}selected{% endif %}>Доход</option>
+                <option value="expense" {% if filters.type == "expense" %}selected{% endif %}>Расход</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Категория</label>
+            <select name="category_id">
+                <option value="">Все</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if filters.category_id|string == category.id|string %}selected{% endif %}>
+                    {{ category.name }} / {{ category.type }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label>Дата с</label>
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </div>
+
+        <div>
+            <label>Дата по</label>
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </div>
+
+        <div>
+            <label>Поиск</label>
+            <input type="text" name="search" value="{{ filters.search }}" placeholder="Описание">
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit">Применить</button>
+            <a class="button secondary" href="/transactions">Сбросить</a>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <table>
+        <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Тип</th>
+            <th>Категория</th>
+            <th>Сумма</th>
+            <th>Описание</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for transaction in transactions %}
+        <tr>
+            <td>{{ transaction.operation_date.strftime("%d.%m.%Y %H:%M") }}</td>
+
+            <td>
+                {% if transaction.type == "income" %}
+                    <span class="badge income">Доход</span>
+                {% else %}
+                    <span class="badge expense">Расход</span>
+                {% endif %}
+            </td>
+
+            <td>{{ transaction.category.name }}</td>
+
+            <td>
+                {% if transaction.type == "income" %}
+                    <span class="amount income">+{{ transaction.amount }} ₽</span>
+                {% else %}
+                    <span class="amount expense">-{{ transaction.amount }} ₽</span>
+                {% endif %}
+            </td>
+
+            <td>{{ transaction.description or "-" }}</td>
+
+            <td class="actions">
+                <a href="/transactions/{{ transaction.id }}/edit">Изменить</a>
+
+                <form method="post" action="/transactions/{{ transaction.id }}/delete" class="inline-form">
+                    <button type="submit" class="link-danger" onclick="return confirm('Удалить операцию?')">
+                        Удалить
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="empty">Операции не найдены</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Финансовые цели</h2>
+        <p class="muted">Планирование накоплений и отслеживание прогресса.</p>
+    </div>
+</div>
+
+<section class="panel form-panel">
+    <h3>Добавить цель</h3>
+
+    <form method="post" action="/goals/add">
+        <label>Название цели</label>
+        <input type="text" name="name" placeholder="Например: Ноутбук" required>
+
+        <label>Нужно накопить</label>
+        <input type="number" step="0.01" min="0.01" name="target_amount" required>
+
+        <label>Уже накоплено</label>
+        <input type="number" step="0.01" min="0" name="current_amount" value="0">
+
+        <button type="submit">Добавить цель</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Список целей</h3>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Цель</th>
+            <th>Нужно</th>
+            <th>Накоплено</th>
+            <th>Осталось</th>
+            <th>Прогресс</th>
+            <th>Обновить</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for item in goal_items %}
+        <tr>
+            <td>{{ item.goal.name }}</td>
+            <td>{{ item.goal.target_amount }} ₽</td>
+            <td class="income-text">{{ item.goal.current_amount }} ₽</td>
+            <td>{{ item.remaining }} ₽</td>
+
+            <td>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ item.progress }}%;"></div>
+                </div>
+                <span class="muted">{{ item.progress }}%</span>
+            </td>
+
+            <td>
+                <form method="post" action="/goals/{{ item.goal.id }}/update" class="inline-update-form">
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="current_amount"
+                        value="{{ item.goal.current_amount }}"
+                    >
+                    <button type="submit">ОК</button>
+                </form>
+            </td>
+
+            <td>
+                <form method="post" action="/goals/{{ item.goal.id }}/delete" class="inline-form">
+                    <button type="submit" class="link-danger" onclick="return confirm('Удалить цель?')">
+                        Удалить
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="empty">Финансовые цели пока не добавлены</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}

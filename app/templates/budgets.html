@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Бюджеты</h2>
+        <p class="muted">Лимиты расходов по категориям на текущий месяц.</p>
+    </div>
+</div>
+
+<section class="panel form-panel">
+    <h3>Добавить или обновить бюджет</h3>
+
+    <form method="post" action="/budgets/add">
+        <label>Категория расходов</label>
+        <select name="category_id" required>
+            {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Лимит на месяц</label>
+        <input type="number" step="0.01" min="0.01" name="limit_amount" required>
+
+        <button type="submit">Сохранить бюджет</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Список бюджетов</h3>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Категория</th>
+            <th>Лимит</th>
+            <th>Потрачено</th>
+            <th>Осталось</th>
+            <th>Прогресс</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for item in budget_items %}
+        <tr>
+            <td>{{ item.budget.category.name }}</td>
+            <td>{{ item.budget.limit_amount }} ₽</td>
+            <td class="expense-text">{{ item.spent }} ₽</td>
+
+            <td>
+                {% if item.remaining >= 0 %}
+                    {{ item.remaining }} ₽
+                {% else %}
+                    <span class="expense-text">{{ item.remaining }} ₽</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ item.progress }}%;"></div>
+                </div>
+                <span class="muted">{{ item.progress }}%</span>
+            </td>
+
+            <td>
+                <form method="post" action="/budgets/{{ item.budget.id }}/delete" class="inline-form">
+                    <button type="submit" class="link-danger" onclick="return confirm('Удалить бюджет?')">
+                        Удалить
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="empty">Бюджеты пока не добавлены</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% endblock %}
